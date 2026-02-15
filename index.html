@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f7f3ff" />
+  <title>Notes for Afi</title>
+  <style>
+    :root{
+      --bgA:#f7f3ff;
+      --bgB:#fff7f2;
+      --ink:#12131a;
+      --muted: rgba(18,19,26,.68);
+      --card:#ffffffcc;
+      --stroke: rgba(18,19,26,.10);
+      --shadow: 0 18px 45px rgba(20, 20, 30, .12);
+      --accent:#5b7cfa;
+      --accent2:#ff7fa1;
+      --accent3:#22c55e;
+      --ease:cubic-bezier(.2,.8,.2,1);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(900px 550px at 20% 10%, rgba(91,124,250,.18), rgba(0,0,0,0) 60%),
+        radial-gradient(800px 520px at 85% 20%, rgba(255,127,161,.14), rgba(0,0,0,0) 58%),
+        radial-gradient(900px 650px at 50% 110%, rgba(34,197,94,.10), rgba(0,0,0,0) 60%),
+        linear-gradient(135deg, var(--bgA), var(--bgB));
+      overflow-x:hidden;
+    }
+
+    /* subtle grain */
+    body::before{
+      content:"";
+      position:fixed; inset:0;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(0,0,0,.02) 0 1px, rgba(0,0,0,0) 1px 3px),
+        repeating-linear-gradient(90deg, rgba(0,0,0,.015) 0 1px, rgba(0,0,0,0) 1px 4px);
+      opacity:.35;
+      pointer-events:none;
+      mix-blend-mode:multiply;
+    }
+
+    .app{
+      min-height:100%;
+      display:flex;
+      justify-content:center;
+      padding: 18px 14px calc(26px + env(safe-area-inset-bottom)) 14px;
+    }
+
+    .frame{
+      width:min(980px, 100%);
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      padding-top: env(safe-area-inset-top);
+      z-index:10;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .topbar{
+      margin: 10px 0 10px 0;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.55);
+      border-radius: 20px;
+      box-shadow: 0 10px 28px rgba(20,20,30,.08);
+      padding: 12px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      min-width:0;
+    }
+    .brand h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+      line-height:1.15;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .brand p{
+      margin:0;
+      font-size:12px;
+      color:var(--muted);
+      letter-spacing:.2px;
+    }
+
+    .tabs{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .tab{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.55);
+      color: rgba(18,19,26,.82);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size:13px;
+      letter-spacing:.2px;
+      cursor:pointer;
+      user-select:none;
+      transition: transform 120ms var(--ease), background 160ms var(--ease);
+    }
+    .tab:active{ transform: scale(.98); }
+    .tab.active{
+      background: rgba(91,124,250,.16);
+      border-color: rgba(91,124,250,.22);
+      color: rgba(18,19,26,.92);
+    }
+
+    .panel{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.58);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+      overflow:hidden;
+    }
+
+    .screen{ display:none; }
+    .screen.active{ display:block; }
+
+    .hero{
+      padding: 8px 6px 14px 6px;
+    }
+    .hero .big{
+      font-size:26px;
+      margin:0 0 10px 0;
+      letter-spacing:.2px;
+      line-height:1.15;
+    }
+    .hero .copy{
+      margin:0;
+      color: rgba(18,19,26,.78);
+      line-height:1.6;
+      font-size:15px;
+      white-space:pre-line;
+    }
+
+    .ctaRow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+
+    .btn{
+      appearance:none;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.75);
+      color: rgba(18,19,26,.90);
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size:14px;
+      letter-spacing:.2px;
+      cursor:pointer;
+      user-select:none;
+      transition: transform 120ms var(--ease), box-shadow 160ms var(--ease), background 160ms var(--ease);
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .btn:active{ transform: scale(.98); }
+    .btn.primary{
+      background: rgba(91,124,250,.16);
+      border-color: rgba(91,124,250,.22);
+    }
+    .btn.danger{
+      background: rgba(255,127,161,.14);
+      border-color: rgba(255,127,161,.25);
+    }
+
+    .hint{
+      margin-top:10px;
+      font-size:12px;
+      color: rgba(18,19,26,.62);
+    }
+
+    /* Masonry-ish grid using columns */
+    .gridWrap{
+      padding: 8px 2px 4px 2px;
+    }
+    .grid{
+      column-count: 1;
+      column-gap: 12px;
+    }
+    @media (min-width: 720px){
+      .grid{ column-count: 2; }
+    }
+    @media (min-width: 980px){
+      .grid{ column-count: 3; }
+    }
+
+    .card{
+      display:inline-block;
+      width:100%;
+      margin: 0 0 12px 0;
+      background: rgba(255,255,255,.82);
+      border: 1px solid var(--stroke);
+      border-radius: 18px;
+      box-shadow: 0 10px 26px rgba(20,20,30,.10);
+      overflow:hidden;
+      break-inside: avoid;
+      transform: translateY(8px);
+      opacity: 0;
+      animation: in 420ms var(--ease) forwards;
+    }
+    @keyframes in{
+      to { transform: translateY(0); opacity:1; }
+    }
+
+    .cardTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 10px 12px 0 12px;
+      font-size:12px;
+      color: rgba(18,19,26,.55);
+    }
+    .chip{
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(18,19,26,.10);
+      background: rgba(255,255,255,.55);
+      display:inline-flex;
+      gap:6px;
+      align-items:center;
+    }
+    .dot{
+      width:8px; height:8px; border-radius:50%;
+      background: var(--accent);
+      opacity:.85;
+    }
+
+    .cardBody{
+      padding: 10px 12px 14px 12px;
+      font-size:15px;
+      line-height:1.5;
+      color: rgba(18,19,26,.88);
+      white-space:pre-line;
+    }
+
+    .cardFooter{
+      padding: 0 12px 12px 12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      font-size:12px;
+      color: rgba(18,19,26,.55);
+    }
+    .miniBtn{
+      border:none;
+      background: transparent;
+      color: rgba(18,19,26,.62);
+      cursor:pointer;
+      padding: 6px 8px;
+      border-radius: 10px;
+      transition: background 160ms var(--ease);
+    }
+    .miniBtn:hover{ background: rgba(18,19,26,.06); }
+
+    /* Floating action button (New note) */
+    .fab{
+      position: fixed;
+      right: 16px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      z-index: 20;
+      border:none;
+      cursor:pointer;
+      padding: 14px 16px;
+      border-radius: 999px;
+      background: rgba(91,124,250,.92);
+      color: white;
+      box-shadow: 0 18px 40px rgba(91,124,250,.28);
+      font-size:14px;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      transition: transform 120ms var(--ease);
+    }
+    .fab:active{ transform: scale(.98); }
+    .fab.hidden{ display:none; }
+
+    /* Breath screen */
+    .breathBox{
+      display:grid;
+      gap:14px;
+      padding: 10px 6px 6px 6px;
+    }
+    .breathCard{
+      background: rgba(255,255,255,.82);
+      border: 1px solid var(--stroke);
+      border-radius: 18px;
+      padding: 14px 14px;
+      box-shadow: 0 10px 26px rgba(20,20,30,.10);
+    }
+    .breathTitle{ margin:0 0 6px 0; font-size:16px; }
+    .breathText{ margin:0; color: rgba(18,19,26,.78); line-height:1.6; font-size:14px; }
+
+    .ringWrap{
+      display:flex; align-items:center; justify-content:center;
+      padding: 14px 0 6px 0;
+    }
+    .ring{
+      width: 170px; height: 170px; border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, rgba(91,124,250,.22), rgba(255,127,161,.12), rgba(255,255,255,.65));
+      border: 1px solid rgba(18,19,26,.10);
+      box-shadow: 0 18px 40px rgba(20,20,30,.10);
+      display:flex; align-items:center; justify-content:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .ring::after{
+      content:"";
+      position:absolute; inset:-40px;
+      background: conic-gradient(from 90deg, rgba(91,124,250,.0), rgba(91,124,250,.16), rgba(255,127,161,.10), rgba(34,197,94,.08), rgba(91,124,250,.0));
+      animation: spin 10s linear infinite;
+      opacity:.8;
+    }
+    @keyframes spin{ to{ transform: rotate(360deg); } }
+    .ringInner{
+      width: 132px; height: 132px; border-radius: 999px;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(18,19,26,.10);
+      display:flex; align-items:center; justify-content:center;
+      text-align:center;
+      padding: 14px;
+      position:relative;
+      z-index:1;
+      color: rgba(18,19,26,.85);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    footer{
+      margin-top:12px;
+      text-align:center;
+      color: rgba(18,19,26,.55);
+      font-size:12px;
+      padding-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="frame">
+      <header>
+        <div class="topbar">
+          <div class="brand">
+            <h1>Notes for Afiniki</h1>
+            <p>Afi / Niki — whichever version shows up today, you’re still you.</p>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Sections">
+            <button class="tab active" id="tab-home" type="button">Start</button>
+            <button class="tab" id="tab-notes" type="button">Notes</button>
+            <button class="tab" id="tab-breathe" type="button">Breathe</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="panel">
+        <!-- Screen: Start -->
+        <section class="screen active" id="screen-home">
+          <div class="hero">
+            <h2 class="big">Hi, Afiniki.</h2>
+            <p class="copy">I made this for you.
+
+Not because of any special occasion.
+Just because you deserve reminders like this.</p>
+
+            <div class="ctaRow">
+              <button class="btn primary" id="goNotes" type="button">Open the notes</button>
+              <button class="btn" id="goBreathe" type="button">Take a calm minute</button>
+            </div>
+            <div class="hint">This is yours. Come back whenever you need it.</div>
+          </div>
+        </section>
+
+        <!-- Screen: Notes -->
+        <section class="screen" id="screen-notes">
+          <div class="hero" style="padding-bottom:6px;">
+            <h2 class="big" style="font-size:20px;margin-bottom:6px;">A small wall of reminders</h2>
+            <p class="copy" style="font-size:14px;">Tap <strong>New note</strong> as many times as you want. The notes stay here.</p>
+            <div class="ctaRow">
+              <button class="btn" id="copyLast" type="button">Copy last note</button>
+              <button class="btn danger" id="clearAll" type="button">Clear all</button>
+            </div>
+            <div class="hint" id="stats">0 notes so far.</div>
+          </div>
+
+          <div class="gridWrap">
+            <div class="grid" id="grid" aria-label="Notes grid"></div>
+          </div>
+
+          <footer>— My Afiiiii</footer>
+        </section>
+
+        <!-- Screen: Breathe -->
+        <section class="screen" id="screen-breathe">
+          <div class="hero" style="padding-bottom:0;">
+            <h2 class="big" style="font-size:20px;margin-bottom:6px;">A calm minute</h2>
+            <p class="copy" style="font-size:14px;">No pressure. Just a reset.</p>
+          </div>
+          <div class="breathBox">
+            <div class="breathCard">
+              <h3 class="breathTitle">Try this</h3>
+              <p class="breathText">Inhale for 4. Hold for 4. Exhale for 6. Do that three times.</p>
+              <div class="ringWrap">
+                <div class="ring" aria-hidden="true">
+                  <div class="ringInner" id="breathText">Inhale… 4<br>Hold… 4<br>Exhale… 6</div>
+                </div>
+              </div>
+              <div class="ctaRow" style="justify-content:center;">
+                <button class="btn primary" id="startBreath" type="button">Start</button>
+                <button class="btn" id="stopBreath" type="button">Stop</button>
+              </div>
+              <div class="hint" style="text-align:center;" id="breathHint">You can stop anytime.</div>
+            </div>
+
+            <div class="breathCard">
+              <h3 class="breathTitle">One reminder</h3>
+              <p class="breathText" id="oneReminder">You don’t have to fix everything today. Just be here.</p>
+              <div class="ctaRow">
+                <button class="btn" id="newReminder" type="button">New reminder</button>
+                <button class="btn" id="toNotesFromBreathe" type="button">Go to notes</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <button class="fab hidden" id="fab" type="button" aria-label="New note">＋ New note</button>
+  </div>
+
+  <script>
+    const NOTES = ['Afi, you’re doing better than you think.', 'You’ve grown in ways nobody clapped for — and I see it.', 'You don’t need to have everything figured out to be doing well.', 'Your pace is still progress.', 'You’re allowed to rest without guilt.', 'You’ve survived every hard day so far.', 'You carry strength quietly — that’s still strength.', 'You don’t need to shrink to be loved by life.', 'You make people feel comfortable being themselves.', 'You’re not behind. You’re on your own timeline.', 'You’re allowed to start again.', 'You’ve handled more than people know.', 'You don’t need to prove your worth.', 'Your softness is not a weakness.', 'Niki, you’re not a burden. You’re human.', 'You deserve patience — especially from yourself.', 'You’re becoming someone you’ll be proud of.', 'You don’t have to earn rest.', 'You’re doing enough, even on the quiet days.', 'You’re more capable than your doubts.', 'Afi, it’s okay to take things one step at a time.', 'You don’t have to be productive to be valuable.', 'You’re allowed to outgrow what no longer fits.', 'You’ve learned a lot, even from the quiet seasons.', 'You’re not ‘too much.’ You’re just real.', 'You’re allowed to protect your peace.', 'You’re allowed to say no without explaining everything.', 'You’re allowed to be tired and still be strong.', 'You don’t owe anyone perfection.', 'You deserve spaces where you can breathe.', 'You’re not failing — you’re learning in real time.', 'You’re doing the brave thing by continuing.', 'You don’t have to carry everything alone.', 'You’re allowed to ask for help.', 'You’re allowed to change your mind.', 'Your effort counts, even when it’s unseen.', 'You’re not defined by one bad day.', 'You’re not defined by one mistake.', 'You’re allowed to try again tomorrow.', 'Your feelings make sense.', 'You’re allowed to feel things fully and still move forward.', 'You’re more resilient than you give yourself credit for.', 'Your future is not cancelled by a rough week.', 'You’re not late — you’re on your own timing.', 'You’re allowed to be a work in progress.', 'You don’t have to have all the answers right now.', 'You’re allowed to grow slowly and still grow well.', 'You’re allowed to pause without quitting.', 'You’ve come farther than you remember.', 'Your progress is real, even if it’s not loud.', 'You have a way of making people feel at ease.', 'You bring warmth without forcing it.', 'People feel safer around you than you realize.', 'You don’t need to perform to be appreciated.', 'You’re worthy even when you’re quiet.', 'You’re worthy even when you’re unsure.', 'You’re allowed to be uncertain and still move forward.', 'You’re allowed to be new at things.', 'You’re allowed to start small.', 'Your small steps add up.', 'You’re building something real, even if it’s slow.', 'Your consistency matters more than your speed.', 'You’re learning how to be you — that’s important work.', 'Your boundaries are a form of self-respect.', 'It’s okay to choose yourself sometimes.', 'It’s okay to protect your time.', 'It’s okay to protect your energy.', 'You don’t have to keep everyone comfortable.', 'You’re allowed to choose what’s best for you.', 'You deserve to be treated gently.', 'You deserve to speak kindly to yourself.', 'Be proud of the way you keep showing up.', 'Be proud of the way you keep trying.', 'Be proud of the way you keep learning.', 'You’re stronger than the version of you who started.', 'You’ve become wiser without even noticing.', 'You’re allowed to celebrate small wins.', 'You’re allowed to enjoy your progress.', 'You deserve good things without guilt.', 'You deserve softness, especially from yourself.', 'You don’t need to rush your healing.', 'You don’t need to rush your growth.', 'You’re allowed to outgrow old expectations.', 'You’re allowed to choose new goals.', 'You’re allowed to redefine success.', 'Your best looks different on different days — and that’s okay.', 'You don’t have to be ‘on’ all the time.', 'You’re allowed to rest your mind.', 'You’re allowed to have quiet days.', 'You’re allowed to have slow days.', 'Slow days still count.', 'Quiet days still count.', 'You’re not a machine. You’re a person.', 'You’re allowed to feel proud without proving anything.', 'You’re allowed to be happy without explaining why.', 'You’re allowed to protect your heart.', 'You’re allowed to take your time trusting people.', 'You’re allowed to trust your instincts.', 'You’re learning what you need — that matters.', 'You’re learning what you deserve — that matters.', 'Your kindness is a strength, not a weakness.', 'Your honesty is a strength, not a liability.', 'Your self-awareness is a superpower.', 'Your calm is a gift to the people around you.', 'Your laughter is a gift to the people around you.', 'You make people feel less alone.', 'You make people feel welcome.', 'You bring calm into noisy spaces.', 'You bring clarity into confusing moments.', 'You deserve a life that feels like peace.', 'You deserve people who respect your boundaries.', 'You deserve friendships that feel safe.', 'You deserve love that feels steady (in every sense).', 'You don’t have to carry old hurt into new days.', 'You’re allowed to let go of what drained you.', 'You’re allowed to let go of what hurt you.', 'You’re allowed to stop explaining yourself to people who won’t listen.', 'You’re allowed to choose yourself without apology.', 'You’re allowed to be proud of how far you’ve come.', 'You’re allowed to be proud of who you are becoming.', 'Even when you doubt yourself, you’re still capable.', 'Even when you’re tired, you’re still worthy.', 'Even when you’re quiet, you still matter.', 'Niki, you’re allowed to be gentle with yourself today.', 'Afi, you don’t need to earn kindness — you deserve it.', 'You’re doing the best you can with what you have.', 'And your best is enough.', 'You’re allowed to take breaks without guilt.', 'You’re allowed to enjoy your own company.', 'You’re allowed to be selective about your peace.', 'You’re allowed to be selective about your circle.', 'You’re allowed to protect your dreams.', 'You’re allowed to try things before you feel ready.', 'You’re allowed to learn as you go.', 'You’re allowed to be imperfect and still loved by life.', 'You’re allowed to want more for yourself.', 'You’re allowed to want better for yourself.', 'You’re allowed to say: this matters to me.', 'You’re allowed to care deeply.', 'You’re allowed to be sensitive — it’s not a flaw.', 'You’re allowed to be strong and soft at the same time.', 'You don’t need to compare your chapter 3 to someone else’s chapter 20.', 'Your journey is yours.', 'Your story is yours.', 'Your pace is yours.', 'Your peace is worth protecting.', 'Your joy is worth protecting.', 'Your future self will thank you for not giving up.', 'One day you’ll be proud you kept going.', 'Today is allowed to be simple.', 'Today is allowed to be calm.', 'Today is allowed to be yours.', 'You’re allowed to make room for yourself.', 'You’re allowed to take up space.', 'You’re allowed to be seen.', 'You’re allowed to be celebrated.', 'Your existence is a good thing.', 'You bring something good into the world.', 'You’re more loved than you realize.', 'You’re more appreciated than you realize.', 'You’re doing better than the thoughts in your head say you are.', 'If it feels heavy, you’re not weak — you’re human.', 'If you’re overwhelmed, you’re not failing — you’re processing.', 'If you feel behind, you’re not behind — you’re navigating.', 'You’re not alone in the way you feel.', 'You’re allowed to keep it simple.', 'You’re allowed to choose peace over pressure.', 'You’re allowed to choose rest over rush.', 'You’re allowed to choose yourself over noise.', 'You’re allowed to let today be enough.'];
+
+    // ---------- simple nav ----------
+    const screens = {
+      home: document.getElementById('screen-home'),
+      notes: document.getElementById('screen-notes'),
+      breathe: document.getElementById('screen-breathe'),
+    };
+    const tabs = {
+      home: document.getElementById('tab-home'),
+      notes: document.getElementById('tab-notes'),
+      breathe: document.getElementById('tab-breathe'),
+    };
+    const fab = document.getElementById('fab');
+
+    function setActive(name){
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[name].classList.add('active');
+      Object.values(tabs).forEach(t => t.classList.remove('active'));
+      tabs[name].classList.add('active');
+
+      // show fab only on notes screen
+      fab.classList.toggle('hidden', name !== 'notes');
+      // scroll top for screen changes on mobile
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    tabs.home.addEventListener('click', () => setActive('home'));
+    tabs.notes.addEventListener('click', () => setActive('notes'));
+    tabs.breathe.addEventListener('click', () => setActive('breathe'));
+
+    document.getElementById('goNotes').addEventListener('click', () => setActive('notes'));
+    document.getElementById('goBreathe').addEventListener('click', () => setActive('breathe'));
+    document.getElementById('toNotesFromBreathe').addEventListener('click', () => setActive('notes'));
+
+    // ---------- notes logic (shuffle bag, no frequent repeats) ----------
+    function shuffled(arr){
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--) {
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    }
+
+    let bag = shuffled(NOTES);
+    let used = [];
+    let count = 0;
+    let lastText = "";
+
+    function pick(){
+      if(bag.length === 0) {
+        const recent = new Set(used.slice(-10));
+        const remaining = NOTES.filter(x => !recent.has(x));
+        bag = shuffled(remaining.length ? remaining : NOTES);
+      }
+      const t = bag.pop();
+      used.push(t);
+      lastText = t;
+      return t;
+    }
+
+    const grid = document.getElementById('grid');
+    const stats = document.getElementById('stats');
+
+    function tint(){
+      const t = [
+        ['rgba(91,124,250,.10)','rgba(255,255,255,.86)'],
+        ['rgba(255,127,161,.10)','rgba(255,255,255,.86)'],
+        ['rgba(34,197,94,.10)','rgba(255,255,255,.86)'],
+        ['rgba(250,205,91,.10)','rgba(255,255,255,.86)'],
+        ['rgba(168,85,247,.10)','rgba(255,255,255,.86)'],
+      ];
+      return t[Math.floor(Math.random()*t.length)];
+    }
+
+    function dotColor(){
+      const c = ['#5b7cfa','#ff7fa1','#22c55e','#a855f7','#f59e0b'];
+      return c[Math.floor(Math.random()*c.length)];
+    }
+
+    function addNote(){
+      const text = pick();
+      count += 1;
+
+      const card = document.createElement('article');
+      card.className = 'card';
+
+      const [bgA,bgB] = tint();
+      card.style.background = `linear-gradient(180deg, ${bgA}, ${bgB})`;
+
+      const top = document.createElement('div');
+      top.className = 'cardTop';
+
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = dotColor();
+      const label = document.createElement('span');
+      label.textContent = 'note ' + count;
+      chip.appendChild(dot);
+      chip.appendChild(label);
+
+      const right = document.createElement('button');
+      right.className = 'miniBtn';
+      right.type = 'button';
+      right.textContent = 'copy';
+      right.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          right.textContent = 'copied';
+          setTimeout(() => right.textContent = 'copy', 900);
+        } catch(e) {
+          right.textContent = 'copy failed';
+          setTimeout(() => right.textContent = 'copy', 900);
+        }
+      });
+
+      top.appendChild(chip);
+      top.appendChild(right);
+
+      const body = document.createElement('div');
+      body.className = 'cardBody';
+      body.textContent = text;
+
+      const foot = document.createElement('div');
+      foot.className = 'cardFooter';
+      const left = document.createElement('span');
+      left.textContent = 'keep the ones you like.';
+      const remove = document.createElement('button');
+      remove.className = 'miniBtn';
+      remove.type = 'button';
+      remove.textContent = 'remove';
+      remove.addEventListener('click', () => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(8px)';
+        setTimeout(() => {
+          card.remove();
+          stats.textContent = `${grid.children.length} notes so far.`;
+        }, 160);
+      });
+
+      foot.appendChild(left);
+      foot.appendChild(remove);
+
+      card.appendChild(top);
+      card.appendChild(body);
+      card.appendChild(foot);
+
+      // newest on top
+      grid.prepend(card);
+      stats.textContent = `${grid.children.length} notes so far.`;
+
+      // gentle haptic-like feedback on supported devices
+      if('vibrate' in navigator) navigator.vibrate(8);
+    }
+
+    fab.addEventListener('click', addNote);
+
+    document.getElementById('clearAll').addEventListener('click', () => {
+      if(!confirm('Clear all notes?')) return;
+      grid.innerHTML = '';
+      stats.textContent = '0 notes so far.';
+    });
+
+    document.getElementById('copyLast').addEventListener('click', async () => {
+      if(!lastText) return;
+      try {
+        await navigator.clipboard.writeText(lastText);
+        const b = document.getElementById('copyLast');
+        const old = b.textContent;
+        b.textContent = 'Copied';
+        setTimeout(() => b.textContent = old, 900);
+      } catch(e) {}
+    });
+
+    // seed a couple when entering notes first time
+    let seeded = false;
+    function seed(){
+      if(seeded) return;
+      seeded = true;
+      addNote();
+      addNote();
+    }
+    tabs.notes.addEventListener('click', seed);
+    document.getElementById('goNotes').addEventListener('click', seed);
+    document.getElementById('toNotesFromBreathe').addEventListener('click', seed);
+
+    // ---------- breathe feature ----------
+    const breathText = document.getElementById('breathText');
+    const breathHint = document.getElementById('breathHint');
+    let timer = null;
+
+    function runBreath(){
+      const steps = [
+        ['Inhale… 4', 4000],
+        ['Hold… 4', 4000],
+        ['Exhale… 6', 6000],
+      ];
+      let i = 0;
+      breathHint.textContent = 'Follow the pace. No rush.';
+      function next(){
+        if(!timer) return;
+        breathText.innerHTML = steps[i][0].replace('…','… ') + '<br><span style="opacity:.65">Repeat 3 times</span>';
+        const wait = steps[i][1];
+        i = (i + 1) % steps.length;
+        timer = setTimeout(next, wait);
+      }
+      next();
+    }
+
+    document.getElementById('startBreath').addEventListener('click', () => {
+      if(timer) return;
+      timer = setTimeout(()=>{}, 0);
+      runBreath();
+    });
+
+    document.getElementById('stopBreath').addEventListener('click', () => {
+      if(!timer) return;
+      clearTimeout(timer);
+      timer = null;
+      breathText.innerHTML = 'Inhale… 4<br>Hold… 4<br>Exhale… 6';
+      breathHint.textContent = 'You can stop anytime.';
+    });
+
+    // reminders on breathe screen
+    const oneReminder = document.getElementById('oneReminder');
+    function newOneReminder(){
+      const t = pick();
+      oneReminder.textContent = t;
+    }
+    document.getElementById('newReminder').addEventListener('click', newOneReminder);
+
+    // start on home
+    setActive('home');
+  </script>
+</body>
+</html>
